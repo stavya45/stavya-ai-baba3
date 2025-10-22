@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stavya's AI BABA</title>
+<style>
+body{background:linear-gradient(135deg,#0f1724,#022f40);color:#e6f7f8;font-family:sans-serif;margin:0;padding:0}
+header{padding:20px;text-align:center}
+#chat{height:60vh;overflow:auto;margin:10px;padding:10px;background:rgba(255,255,255,0.03);border-radius:10px}
+.user{background:rgba(6,182,212,0.2);padding:8px;margin:5px;border-radius:8px;text-align:right}
+.ai{background:rgba(255,255,255,0.08);padding:8px;margin:5px;border-radius:8px;text-align:left}
+footer{display:flex;padding:10px}
+textarea{flex:1;padding:8px;border-radius:8px;border:none}
+button{padding:8px;background:#06b6d4;border:none;border-radius:8px;color:#012;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>Stavya's AI BABA</h1>
+<p>Your wise AI guru — all chats saved 💬✨</p>
+</header>
+<div id="chat"></div>
+<footer>
+<textarea id="input" placeholder="Type here..."></textarea>
+<button id="send">Send</button>
+</footer>
+<script>
+const chatEl=document.getElementById('chat');
+const inputEl=document.getElementById('input');
+const sendBtn=document.getElementById('send');
+let history=JSON.parse(localStorage.getItem('stavya_chat_history')||'[]');
+function renderHistory(){chatEl.innerHTML='';history.forEach(m=>{let d=document.createElement('div');d.className=m.role==='user'?'user':'ai';d.textContent=m.content;chatEl.appendChild(d);});chatEl.scrollTop=chatEl.scrollHeight;}
+function appendToHistory(role,content){history.push({role,content});localStorage.setItem('stavya_chat_history',JSON.stringify(history));}
+async function sendMessage(){const msg=inputEl.value.trim();if(!msg)return;appendToHistory('user',msg);renderHistory();inputEl.value='';try{const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer sk-or-demo-public-key"},body:JSON.stringify({model:"google/gemini-2.0-flash-exp:free",messages:[{role:"user",content:msg}]})});const j=await res.json();const reply=(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content)||"No reply";appendToHistory('ai',reply);renderHistory();}catch(e){appendToHistory('ai','Error: '+e.message);renderHistory();}}
+sendBtn.addEventListener('click',sendMessage);
+inputEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+renderHistory();
+</script>
+</body>
+</html>
